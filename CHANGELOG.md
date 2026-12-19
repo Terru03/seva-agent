@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-19
 
 - Mock-first prototype of the Xylos Seva Agent for the Sri Lanka
   Digital Economy Sandbox.
