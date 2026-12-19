@@ -82,24 +82,28 @@ class MockNdx:
 
 
 class MockG2p:
+    def __init__(self, *, eligible: bool = True) -> None:
+        self.eligible = eligible
+
     def check_eligibility(
         self, subject: str, programme: str = "aswesuma"
     ) -> dict[str, Any]:
+        level = "below" if self.eligible else "above"
         return {
             "subject": subject,
             "programme": programme,
-            "eligible": True,
-            "monthly_amount_lkr": 15000,
-            "reason": "Household income below programme threshold (mock data).",
+            "eligible": self.eligible,
+            "monthly_amount_lkr": 15000 if self.eligible else 0,
+            "reason": f"Household income {level} programme threshold (mock data).",
             "mock": True,
         }
 
     def beneficiary_status(self, subject: str) -> dict[str, Any]:
         return {
             "subject": subject,
-            "enrolled": True,
-            "last_disbursement_lkr": 15000,
-            "next_disbursement": "2027-01-05",
+            "enrolled": self.eligible,
+            "last_disbursement_lkr": 15000 if self.eligible else 0,
+            "next_disbursement": "2027-01-05" if self.eligible else None,
             "mock": True,
         }
 

@@ -5,7 +5,7 @@ Two flows, built only on the 6 live sandbox APIs:
 (a) Certificate: SLUDI login, Credential Verification, Payment Gateway
     fee, DIS SMS confirmation.
 (b) Benefit: SLUDI login, NDX consent and data sharing, G2P eligibility,
-    DIS SMS notification.
+    DIS SMS notification for eligible citizens.
 
 The planner talks to adapters through their small interfaces, so the
 same code runs on mocks today and on the live gateway once an API key
@@ -73,6 +73,13 @@ _SUMMARIES = {
         "si": "Mata dan udaw karanna puluwan sewa dekak thiyenawa: sahathika verify karanna, ho adhaara labenawada balanna. Ekak illanna.",
         "ta": "Ennal ippo irandu sevaihalil uthava mudiyum: saanrithazh sari paarkka, allathu uthavi thaguthi paarkka. Ondrai kelungal.",
     },
+}
+
+
+_NOT_ELIGIBLE = {
+    "en": "You are not eligible for this benefit programme.",
+    "si": "Obata me adhaara wedasatahanata sudusukam naha.",
+    "ta": "Indha uthavi thittaththirku ungalukku thaguthi illai.",
 }
 
 
@@ -191,16 +198,27 @@ class SevaAgent:
         )
 
         eligibility = a.g2p.check_eligibility(subject, programme="aswesuma")
+        result.data = {
+            "identity": identity,
+            "consent": consent,
+            "shared": shared,
+            "eligibility": eligibility,
+        }
+        eligible = eligibility.get("eligible")
+        detail = f"{eligibility.get('programme')}: "
+        if eligible:
+            detail += f"LKR {eligibility.get('monthly_amount_lkr')} per month. "
         result.steps.append(
             Step(
                 "Check benefit eligibility",
                 "G2P Payment",
-                "eligible" if eligibility.get("eligible") else "not eligible",
-                f"{eligibility.get('programme')}: "
-                f"LKR {eligibility.get('monthly_amount_lkr')} per month. "
-                f"{eligibility.get('reason')}",
+                "eligible" if eligible else "not eligible",
+                f"{detail}{eligibility.get('reason') or ''}".rstrip(),
             )
         )
+        if eligible is False:
+            result.summary = _NOT_ELIGIBLE[language]
+            return result
 
         sms = a.sms.send(
             MOCK_PHONE,
@@ -217,12 +235,6 @@ class SevaAgent:
             )
         )
 
-        result.data = {
-            "identity": identity,
-            "consent": consent,
-            "shared": shared,
-            "eligibility": eligibility,
-            "sms": sms,
-        }
+        result.data["sms"] = sms
         result.summary = _SUMMARIES[BENEFIT_FLOW][language]
         return result

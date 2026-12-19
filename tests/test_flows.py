@@ -1,6 +1,7 @@
 import unittest
 
 from seva.adapters import make_adapters
+from seva.adapters.mock.clients import MockG2p
 from seva.agent import SevaAgent
 from seva.agent.intents import BENEFIT_FLOW, CERTIFICATE_FLOW, UNKNOWN
 
@@ -31,6 +32,31 @@ class FlowTests(unittest.TestCase):
         )
         self.assertTrue(result.data["eligibility"]["eligible"])
         self.assertEqual(result.data["shared"]["status"], "shared")
+
+    def test_not_eligible_flow_stops_before_sms(self):
+        self.agent.adapters.g2p = MockG2p(eligible=False)
+        result = self.agent.benefit_flow()
+        self.assertEqual(result.flow, BENEFIT_FLOW)
+        self.assertEqual(
+            [step.api for step in result.steps],
+            ["SLUDI", "National Data Exchange", "G2P Payment"],
+        )
+        self.assertEqual(result.steps[-1].status, "not eligible")
+        self.assertEqual(result.data["shared"]["status"], "shared")
+        self.assertFalse(result.data["eligibility"]["eligible"])
+        self.assertIn("not eligible", result.summary)
+        self.assertNotIn("SMS", result.render())
+        self.assertNotIn("per month", result.render())
+        self.assertNotIn("sms", result.data)
+        self.assertEqual(self.agent.adapters.sms.sent, [])
+
+    def test_not_eligible_summary_uses_reply_language(self):
+        self.agent.adapters.g2p = MockG2p(eligible=False)
+        for language, phrase in (("si", "sudusukam naha"), ("ta", "thaguthi illai")):
+            with self.subTest(language=language):
+                result = self.agent.benefit_flow(language=language)
+                self.assertIn(phrase, result.summary)
+                self.assertNotIn("SMS", result.summary)
 
     def test_ask_routes_singlish_to_certificate(self):
         result = self.agent.ask("mata mage sahathikaya verify karanna one")

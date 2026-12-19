@@ -1,7 +1,7 @@
 import unittest
 
 from seva.adapters import make_adapters
-from seva.adapters.mock.clients import MOCK_CREDENTIAL_ID, mock_adapters
+from seva.adapters.mock.clients import MOCK_CREDENTIAL_ID, MockG2p, mock_adapters
 
 
 class MockAdapterTests(unittest.TestCase):
@@ -41,6 +41,17 @@ class MockAdapterTests(unittest.TestCase):
         result = self.adapters.g2p.check_eligibility("mock-citizen-001")
         self.assertTrue(result["eligible"])
         self.assertGreater(result["monthly_amount_lkr"], 0)
+
+    def test_g2p_not_eligible(self):
+        g2p = MockG2p(eligible=False)
+        result = g2p.check_eligibility("mock-citizen-001")
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["monthly_amount_lkr"], 0)
+        self.assertIn("above", result["reason"])
+        self.assertEqual(result, g2p.check_eligibility("mock-citizen-001"))
+        status = g2p.beneficiary_status("mock-citizen-001")
+        self.assertFalse(status["enrolled"])
+        self.assertIsNone(status["next_disbursement"])
 
     def test_payment_is_deterministic(self):
         first = self.adapters.payments.initiate(500, "ref-1", "fee")
