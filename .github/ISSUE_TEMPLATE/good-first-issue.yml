@@ -1,0 +1,23 @@
+name: Good first issue
+description: A small, scoped task for a first contribution. No portal account or API key needed - everything runs on mocks.
+labels: ["good first issue", "help wanted"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: What to build or fix, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A short checklist. Include the test that proves it.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files to touch
+      placeholder: seva/agent/intents.py, tests/test_intents.py
