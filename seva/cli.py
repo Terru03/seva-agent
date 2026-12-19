@@ -14,7 +14,9 @@ are never printed.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from dataclasses import asdict
 from typing import Optional, Sequence
 
 from .adapters import GatewayError, MissingCredentialsError, make_adapters
@@ -40,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["certificate", "benefit"],
         default="certificate",
         help="Which flow to run (default: certificate).",
+    )
+    demo.add_argument(
+        "--json",
+        action="store_true",
+        help="Print the flow, steps and summary as JSON.",
     )
     demo.add_argument(
         "--live",
@@ -69,10 +76,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     agent = SevaAgent(adapters)
     mode = "live gateway" if adapters.live else "offline mocks"
+    as_json = args.command == "demo" and args.json
     try:
         if args.command == "demo":
-            print(f"Xylos Seva Agent demo ({args.flow} flow, {mode})")
-            print("")
+            if not as_json:
+                print(f"Xylos Seva Agent demo ({args.flow} flow, {mode})")
+                print("")
             if args.flow == "benefit":
                 result = agent.benefit_flow()
             else:
@@ -86,7 +95,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(exc.error_desc, file=sys.stderr)
         return 1
 
-    print(result.render())
+    if as_json:
+        report = {
+            "flow": result.flow,
+            "steps": [asdict(step) for step in result.steps],
+            "summary": result.summary,
+        }
+        print(json.dumps(report))
+    else:
+        print(result.render())
     return 0
 
 

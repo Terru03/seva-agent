@@ -71,6 +71,9 @@ Run the benefit flow (NDX consent, G2P eligibility, SMS):
 python3 -m seva demo --flow benefit
 ```
 
+Add `--json` to either demo to print one JSON object with `flow`, ordered
+`steps` (name, API, status and detail) and `summary`. Errors go to stderr.
+
 Ask in any of the three languages:
 
 ```bash

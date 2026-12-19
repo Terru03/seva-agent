@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -27,6 +28,34 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("benefit flow, offline mocks", out)
         self.assertIn("G2P Payment", out)
+
+    def test_demo_json(self):
+        cases = [
+            ("certificate", "Credential Verification", "Payment Gateway", "certificate"),
+            ("benefit", "National Data Exchange", "G2P Payment", "eligibility"),
+        ]
+        for flow, second, third, summary in cases:
+            with self.subTest(flow=flow):
+                options = [] if flow == "certificate" else ["--flow", flow]
+                code, out, err = run_cli(["demo", "--json", *options])
+                self.assertEqual((code, err), (0, ""))
+                report = json.loads(out)
+                self.assertEqual(report["flow"], flow)
+                self.assertIn(summary, report["summary"])
+                self.assertNotIn("data", report)
+                self.assertEqual(
+                    [step["api"] for step in report["steps"]],
+                    ["SLUDI", second, third, "DIS Sandbox SMS"],
+                )
+                for step in report["steps"]:
+                    self.assertTrue(step["status"])
+                    self.assertTrue(step["detail"])
+
+    def test_demo_json_leaves_stdout_empty_on_error(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            code, out, err = run_cli(["demo", "--json", "--live"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("Cannot start live mode", err)
 
     def test_ask_singlish(self):
         code, out, _ = run_cli(["ask", "mata mage sahathikaya verify karanna one"])
