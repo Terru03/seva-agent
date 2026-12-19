@@ -60,7 +60,7 @@ Step 2: Fetch and verify certificate [Credential Verification] - ok
 Step 3: Pay fee [Payment Gateway] - completed
   LKR 500 paid, payment mock-payment-13cf24e067.
 Step 4: Notify by SMS [DIS Sandbox SMS] - delivered
-  SMS mock-sms-e8cb7b69d2 sent to +94775550101.
+  SMS mock-sms-e8cb7b69d2 sent to +94770000000.
 
 Done. Your certificate is verified, the fee is paid, and an SMS confirmation was sent.
 ```

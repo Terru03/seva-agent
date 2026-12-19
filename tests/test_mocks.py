@@ -51,7 +51,7 @@ class MockAdapterTests(unittest.TestCase):
         self.assertEqual(status["status"], "completed")
 
     def test_sms_records_sent_messages(self):
-        record = self.adapters.sms.send("+94775550101", "hello")
+        record = self.adapters.sms.send("+94770000000", "hello")
         self.assertEqual(record["status"], "delivered")
         self.assertEqual(len(self.adapters.sms.sent), 1)
 

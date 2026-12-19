@@ -12,7 +12,7 @@ from typing import Any
 
 MOCK_CITIZEN_ID = "mock-citizen-001"
 MOCK_CITIZEN_NAME = "Nimal Perera (fictional)"
-MOCK_PHONE = "+94775550101"
+MOCK_PHONE = "+94770000000"
 MOCK_CREDENTIAL_ID = "mock-credential-exam-001"
 
 
