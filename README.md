@@ -4,6 +4,8 @@ A mock-first prototype of a Sinhala, Tamil, and English assistant for
 Sri Lanka government digital services, built on the 6 live APIs of the
 Sri Lanka Digital Economy Sandbox (sandbox.gov.lk).
 
+![Seva Agent demo](docs/demo.gif)
+
 Status, honestly: our developer portal application is registered and
 an API key exists, held securely outside this repo. Live gateway
 testing on 2026-12-19 found the sandbox upstream services are not
