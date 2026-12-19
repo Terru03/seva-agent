@@ -170,3 +170,11 @@ translations, intent phrases, mock responses, CLI formatting, tests.
 ## Licence
 
 Apache-2.0. See LICENSE.
+
+## Disclaimer
+
+Independent open-source project by Xylos Labs. Not affiliated with,
+endorsed by, or an official service of the Government of Sri Lanka,
+GovTech Sri Lanka, or the Digital Economy Sandbox. It uses only
+mock data by default; sandbox credentials belong to each developer's
+own portal account and must never be committed.
